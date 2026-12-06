@@ -1,0 +1,37 @@
+# AI UX Patterns
+
+Small, live patterns for designing AI that people can trust and control.
+Each pattern solves one moment where an AI can go wrong, and shows how the person stays in charge.
+
+By [Yoanna Stefanova](https://yoannastefanova.com), Senior Product Designer.
+
+## Patterns
+
+1. **Draft first, the person saves.** The AI prepares a draft with confidence for each item; only the person saves.
+2. **Unclear input, no guessing.** When the AI can't read the input, it says why and offers ways forward.
+
+## Run it
+
+No build step. Open `index.html` through any local server, for example:
+
+```
+npx serve .
+```
+
+The live page is published with GitHub Pages from the `main` branch.
+
+## Add a pattern
+
+Each pattern is its own file in `patterns/` and its own pull request.
+
+1. Create a branch, for example `pattern/why-this-answer`.
+2. Add `patterns/your-pattern.js` that exports:
+   - `id`: short id used in the URL
+   - `title`: the pattern name
+   - `principle`: one sentence, the rule of the pattern
+   - `why`: two or three short reasons
+   - `render(root)`: builds the live demo inside `root`
+3. Import it in `main.js` and add it to the `patterns` list.
+4. Use the tokens in `styles.css` (colors, spacing, radius). Don't hardcode new colors.
+5. Check accessibility: text contrast passes WCAG AA, buttons are at least 44px, everything works with the keyboard.
+6. Open a pull request with a short description and a before/after screenshot.
