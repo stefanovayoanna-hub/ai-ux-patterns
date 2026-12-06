@@ -7,7 +7,7 @@ function Rule({ rule, i }) {
   return (
     <article aria-live="polite">
       <p className="text-sm font-semibold text-brand-ink">Rule {i + 1} of {RULES.length}</p>
-      <h2 className="font-display text-3xl lg:text-[34px] font-bold leading-tight mt-2">{rule.title}</h2>
+      <h2 className="font-display text-3xl lg:text-5xl font-bold leading-tight mt-2">{rule.title}</h2>
       <div className="grid gap-3 mt-6">
         <div className="rounded-2xl bg-card border border-border p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink flex items-center gap-1">
@@ -51,57 +51,47 @@ export default function App() {
           </p>
         </header>
 
-        <div className="mt-12 lg:mt-16 grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_360px] gap-8 lg:gap-12 items-start">
-          {/* contents: always visible, the person picks where to go */}
-          <nav aria-label="Rules" className="lg:sticky lg:top-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3 hidden lg:block">The nine rules</p>
-            <label className="lg:hidden block">
-              <span className="sr-only">Choose a rule</span>
-              <select value={scene} onChange={(e) => show(+e.target.value)} className="w-full h-12 rounded-xl border border-border bg-card px-3 text-sm font-semibold">
-                {RULES.map((r, i) => (
-                  <option key={r.label} value={i}>{i + 1}. {r.title}</option>
-                ))}
-              </select>
-            </label>
-            <ol className="hidden lg:block space-y-1">
-              {RULES.map((r, i) => (
-                <li key={r.label}>
-                  <button
-                    onClick={() => show(i)}
-                    aria-current={i === scene ? "step" : undefined}
-                    className={`w-full text-left flex gap-3 items-start rounded-xl px-3 py-2.5 text-sm leading-snug transition-colors ${i === scene ? "bg-card shadow-ai-sm font-semibold text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-card/60"}`}
-                  >
-                    <span className={`w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-xs font-semibold ${i === scene ? "bg-brand text-white" : "bg-foreground/10"}`}>{i + 1}</span>
-                    <span className="pt-0.5">{r.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </nav>
-
-          {/* the rule, with next/back where you finish reading */}
-          <div className="lg:sticky lg:top-8 min-w-0">
-            <Rule rule={RULES[scene]} i={scene} />
-            <div className="mt-8 pt-6 border-t border-border flex items-center justify-between gap-3">
-              <button onClick={() => show(scene - 1)} disabled={scene === 0} className="h-11 px-4 rounded-full border border-border bg-card text-sm font-semibold flex items-center gap-1 disabled:invisible hover:border-foreground/40">
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" /> Back
+        <section aria-label="The nine rules" className="mt-12 lg:mt-16">
+          {/* progress: nine steps, the reader picks any of them */}
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Rules">
+            {RULES.map((r, i) => (
+              <button
+                key={r.label}
+                role="tab"
+                aria-selected={i === scene}
+                aria-label={`Rule ${i + 1}: ${r.title}`}
+                title={r.title}
+                onClick={() => show(i)}
+                className="group flex-1 py-3"
+              >
+                <span className={`block h-1.5 rounded-full transition-colors ${i === scene ? "bg-brand" : i < scene ? "bg-brand/35" : "bg-foreground/10 group-hover:bg-foreground/25"}`} />
               </button>
-              {scene < last ? (
-                <button onClick={() => show(scene + 1)} className="h-11 pl-5 pr-4 rounded-full bg-brand text-white text-sm font-semibold flex items-center gap-1 hover:bg-brand-ink min-w-0">
-                  <span className="truncate">Next: {RULES[scene + 1].title}</span> <ChevronRight className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+            ))}
+          </div>
+
+          <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-10 lg:gap-24 items-center">
+            <div className="min-w-0 max-w-xl">
+              <Rule rule={RULES[scene]} i={scene} />
+              <div className="mt-8 flex items-center gap-3">
+                <button onClick={() => show(scene - 1)} disabled={scene === 0} aria-label="Previous rule" className="w-12 h-12 flex-shrink-0 rounded-full border border-border bg-card flex items-center justify-center disabled:opacity-30 hover:border-foreground/40">
+                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
-              ) : (
-                <a href="#checklist" className="h-11 px-5 rounded-full bg-brand text-white text-sm font-semibold flex items-center hover:bg-brand-ink">See the checklist</a>
-              )}
+                {scene < last ? (
+                  <button onClick={() => show(scene + 1)} className="h-12 pl-6 pr-5 rounded-full bg-brand text-white text-sm font-semibold flex items-center gap-1.5 hover:bg-brand-ink min-w-0">
+                    <span className="truncate">Next: {RULES[scene + 1].title}</span> <ChevronRight className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <a href="#checklist" className="h-12 px-6 rounded-full bg-brand text-white text-sm font-semibold flex items-center hover:bg-brand-ink">See the checklist</a>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <Phone scene={scene} go={show} />
+              <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap around inside the phone.</p>
             </div>
           </div>
-
-          {/* the phone shows the rule; tapping inside it moves through the flow */}
-          <div className="flex flex-col items-center lg:sticky lg:top-8">
-            <Phone scene={scene} go={show} />
-            <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap the buttons, steppers and chips inside the phone.</p>
-          </div>
-        </div>
+        </section>
 
         <div className="mt-20 max-w-3xl">
             <section className="rounded-3xl bg-foreground text-white p-6 lg:p-8" aria-labelledby="checklist">
