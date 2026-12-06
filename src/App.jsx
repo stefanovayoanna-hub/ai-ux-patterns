@@ -62,9 +62,12 @@ export default function App() {
                 aria-label={`Rule ${i + 1}: ${r.title}`}
                 title={r.title}
                 onClick={() => show(i)}
-                className="group flex-1 py-3"
+                className="group flex-1 min-w-0 pt-3 pb-1 text-left"
               >
                 <span className={`block h-1.5 rounded-full transition-colors ${i === scene ? "bg-brand" : i < scene ? "bg-brand/35" : "bg-foreground/10 group-hover:bg-foreground/25"}`} />
+                <span className={`hidden lg:block mt-2.5 text-xs truncate transition-colors ${i === scene ? "font-semibold text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
+                  {i + 1}. {r.label}
+                </span>
               </button>
             ))}
           </div>
