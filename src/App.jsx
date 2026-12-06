@@ -127,7 +127,7 @@ export default function App() {
                     <p className="font-display text-3xl font-bold">{done.length}<span className="text-muted-foreground text-xl">/9</span></p>
                     <p className="text-xs text-muted-foreground">{done.length === 9 ? "Ready to ship" : "ready"}</p>
                   </div>
-                  <img src={done.length === 9 ? "/nouri/thumbs-up.webp" : "/nouri/thinking.webp"} alt="" className="w-20 h-20 lg:w-24 lg:h-24 object-contain drop-shadow-md" />
+                  <img src={done.length === 9 ? "/nouri/thumbs-up.webp" : "/nouri/wave.webp"} alt="" className="h-36 lg:h-44 w-auto object-contain drop-shadow-md -mb-2" />
                 </div>
               </div>
               <div className="mt-5 h-2 rounded-full bg-white/80 overflow-hidden" aria-hidden="true">
