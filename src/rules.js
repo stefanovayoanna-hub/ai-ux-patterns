@@ -1,4 +1,4 @@
-// The nine rules of the guide. Each one maps to a scene in the Nouri phone.
+// The rules of the guide. Each one maps to a scene in the Nouri phone.
 export const RULES = [
   {
     label: "Splash",
@@ -13,7 +13,7 @@ export const RULES = [
     title: "Say what it does, and what it won't",
     ai: "Introduces itself and says plainly what it does and what it won’t do.",
     you: "Knows from the first screen that nothing is saved without a tap.",
-    why: "An AI that writes to your data should set expectations before the first photo, not after a mistake.",
+    why: "An AI that writes to your data should set expectations before the first photo, not after a mistake. In the EU it is also the law since August 2026: a chatbot has to say it is an AI at the start of the conversation.",
     check: "Do people know what the AI can change before they use it?",
   },
   {
@@ -71,5 +71,21 @@ export const RULES = [
     you: "Can open “Why this tip” to see the data behind it.",
     why: "Health advice needs boundaries. Showing the reasoning makes a suggestion easier to trust, or to ignore.",
     check: "Can people see why the AI said something, and where it stops?",
+  },
+  {
+    label: "Feedback",
+    title: "Ask how it did, and show you listened",
+    ai: "Asks for a quick rating after a result, and says what it will do differently.",
+    you: "Gives a thumbs up or down and picks a reason in one tap. No forms.",
+    why: "Feedback is how the AI gets better for this person. It only keeps coming if people see it changed something.",
+    check: "Can people rate a result in one tap, and do they see what changed?",
+  },
+  {
+    label: "Memory",
+    title: "Show what it remembers, let people forget",
+    ai: "Says when it saves something new, and keeps everything it remembers in one list.",
+    you: "Can see the list, forget one item, or turn memory off.",
+    why: "Memory makes the AI more useful, but hidden memory feels like being watched. People trust what they can see and delete.",
+    check: "Can people see what the AI remembers and remove it?",
   },
 ];
