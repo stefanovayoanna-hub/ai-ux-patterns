@@ -33,7 +33,7 @@ export const RULES = [
     check: "Can people see what the AI is doing, and stop it?",
   },
   {
-    label: "Meal draft",
+    label: "Draft",
     title: "Draft first, the person saves",
     ai: "Spots the foods, estimates portions and marks how sure it is about each one.",
     you: "Changes amounts, adds what the AI missed, removes what isn’t there, then logs it.",
