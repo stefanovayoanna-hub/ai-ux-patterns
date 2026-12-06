@@ -1,18 +1,27 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Phone from "./components/Phone.jsx";
 import { RULES } from "./rules.js";
 
 function RuleCard({ rule, i, active, onSelect, innerRef }) {
   return (
+    <div ref={innerRef} data-i={i} className="rule-slot lg:min-h-[78vh] lg:flex lg:items-center">
     <article
-      ref={innerRef}
-      data-i={i}
-      className={`scroll-mt-24 rounded-3xl border p-6 lg:p-8 transition-colors ${active ? "bg-card border-foreground/20 shadow-ai" : "bg-card/60 border-border"}`}
+      aria-current={active ? "step" : undefined}
+      className={`relative w-full rounded-3xl border p-6 lg:p-8 transition-all duration-300 ${
+        active
+          ? "bg-white border-brand/60 ring-2 ring-brand/25 shadow-ai-lg lg:opacity-100"
+          : "bg-card/60 border-border lg:opacity-40 hover:lg:opacity-70"
+      }`}
     >
+      {active && <span aria-hidden="true" className="hidden lg:block absolute left-0 top-8 bottom-8 w-1.5 -ml-[3px] rounded-full bg-brand" />}
       <button onClick={() => onSelect(i)} className="text-left w-full" aria-label={`Show rule ${i + 1} in the phone: ${rule.title}`}>
-        <p className={`text-sm font-semibold ${active ? "text-brand-ink" : "text-muted-foreground"}`}>Rule {i + 1}</p>
-        <h2 className="font-display text-2xl lg:text-[28px] font-bold leading-tight mt-1">{rule.title}</h2>
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs ${active ? "bg-brand text-white" : "bg-foreground/10 text-muted-foreground"}`}>{i + 1}</span>
+          <span className={active ? "text-brand-ink" : "text-muted-foreground"}>Rule {i + 1} of 9</span>
+          {active && <span className="hidden lg:inline text-xs font-medium text-muted-foreground">· shown in the phone</span>}
+        </p>
+        <h2 className="font-display text-2xl lg:text-[28px] font-bold leading-tight mt-2">{rule.title}</h2>
       </button>
       <div className="grid sm:grid-cols-2 gap-3 mt-5">
         <div className="rounded-2xl bg-background border border-border p-4">
@@ -33,6 +42,7 @@ function RuleCard({ rule, i, active, onSelect, innerRef }) {
         {rule.why}
       </p>
     </article>
+    </div>
   );
 }
 
@@ -49,7 +59,7 @@ export default function App() {
         const hit = entries.find((e) => e.isIntersecting);
         if (hit) setScene(+hit.target.dataset.i);
       },
-      { rootMargin: "-45% 0px -45% 0px" }
+      { rootMargin: "-40% 0px -40% 0px" }
     );
     refs.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
@@ -94,7 +104,19 @@ export default function App() {
           {/* phone: sticky on wide screens, on top on small ones */}
           <div id="phone" className="lg:order-2 lg:sticky lg:top-8 flex flex-col items-center scroll-mt-4">
             <Phone scene={scene} go={go} />
-            <div className="mt-4 flex flex-wrap justify-center gap-1.5 max-w-[380px]" role="tablist" aria-label="Rules">
+            <div className="mt-4 w-full max-w-[380px] flex items-center justify-between gap-3">
+              <button onClick={() => select(Math.max(0, scene - 1))} disabled={scene === 0} aria-label="Previous rule" className="w-11 h-11 rounded-full border border-border bg-card flex items-center justify-center disabled:opacity-30 hover:border-foreground/40">
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <div className="text-center min-w-0">
+                <p className="text-xs font-semibold text-brand-ink">Rule {scene + 1} of 9</p>
+                <p className="text-sm font-semibold truncate">{RULES[scene].title}</p>
+              </div>
+              <button onClick={() => select(Math.min(RULES.length - 1, scene + 1))} disabled={scene === RULES.length - 1} aria-label="Next rule" className="w-11 h-11 rounded-full bg-brand text-white flex items-center justify-center disabled:opacity-30 hover:bg-brand-ink">
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5 max-w-[380px]" role="tablist" aria-label="Rules">
               {RULES.map((r, i) => (
                 <button
                   key={r.label}
@@ -111,7 +133,7 @@ export default function App() {
           </div>
 
           {/* rules */}
-          <div className="lg:order-1 space-y-5">
+          <div className="lg:order-1 space-y-5 lg:space-y-0">
             {RULES.map((rule, i) => (
               <RuleCard key={rule.label} rule={rule} i={i} active={i === scene} onSelect={select} innerRef={(el) => (refs.current[i] = el)} />
             ))}
