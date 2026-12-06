@@ -53,7 +53,7 @@ export default function App() {
 
         <section aria-label="The nine rules" className="mt-12 lg:mt-16">
           {/* progress: nine steps, the reader picks any of them */}
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Rules">
+          <div className="flex items-center gap-1.5 lg:max-w-[1036px] lg:mx-auto" role="tablist" aria-label="Rules">
             {RULES.map((r, i) => (
               <button
                 key={r.label}
