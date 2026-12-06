@@ -2,7 +2,7 @@
 
 A quick guide with nine rules for putting an AI chat inside a product. Each rule has a live example from Nouri, the AI coach in my nutrition app Bite & Burn. The phone preview works, so you can tap through it.
 
-Live: https://ai-ux-patterns-jade.vercel.app
+Live: https://aichat.yoannastefanova.com
 
 ## Run it locally
 
