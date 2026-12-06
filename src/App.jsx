@@ -38,7 +38,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-5 pt-12 pb-16 lg:pt-20">
-        <header className="max-w-3xl">
+        <header className="max-w-3xl lg:max-w-[1036px] lg:mx-auto"><div className="max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">Quick guide</p>
           <h1 className="font-display text-4xl lg:text-6xl font-bold leading-[1.05] mt-3">
             Designing an AI chat people can <span className="text-brand-ink">trust</span>
@@ -49,6 +49,7 @@ export default function App() {
           <p className="text-sm text-muted-foreground mt-5">
             By <a className="font-semibold text-foreground underline underline-offset-2" href="https://yoannastefanova.com">Yoanna Stefanova</a>, Senior Product Designer
           </p>
+          </div>
         </header>
 
         <section aria-label="The nine rules" className="mt-12 lg:mt-16">
@@ -96,7 +97,7 @@ export default function App() {
           </div>
         </section>
 
-        <div className="mt-20 max-w-3xl">
+        <div className="mt-20 max-w-3xl lg:max-w-[1036px] lg:mx-auto">
             <section className="rounded-3xl bg-foreground text-white p-6 lg:p-8" aria-labelledby="checklist">
               <h2 id="checklist" className="font-display text-2xl font-bold">Before you ship an AI chat</h2>
               <p className="text-sm text-white/75 mt-1">Nine questions, one per rule.</p>
