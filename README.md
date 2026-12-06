@@ -7,8 +7,8 @@ By [Yoanna Stefanova](https://yoannastefanova.com), Senior Product Designer.
 
 ## Patterns
 
-1. **Draft first, the person saves.** The AI prepares a draft with confidence for each item; only the person saves.
-2. **Unclear input, no guessing.** When the AI can't read the input, it says why and offers ways forward.
+1. **Draft first, the person saves.** The AI prepares a draft with confidence for each item. The person can change amounts, add what the AI missed or remove what isn't there, and only the person saves.
+2. **When it goes wrong, say why and what next.** Unclear photo, a failed save, or a question outside the AI's limits: it says why in plain words and offers ways forward.
 
 ## Run it
 
