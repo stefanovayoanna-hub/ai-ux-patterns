@@ -23,8 +23,3 @@ body { @apply bg-background text-foreground font-sans antialiased; }
 }
 .phone-screen { background: hsl(220, 20%, 98%); }
 
-/* On wide screens each rule gently settles in the middle of the screen. */
-@media (min-width: 1024px) {
-  html { scroll-snap-type: y proximity; }
-  .rule-slot { scroll-snap-align: center; }
-}
