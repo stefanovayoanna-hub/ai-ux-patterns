@@ -44,7 +44,7 @@ export default function App() {
           <img
             src="/nouri/teacher.webp"
             alt="Nouri the fox in round glasses, holding a pointer like a teacher"
-            className="nouri-teacher block ml-auto -mb-4 h-32 w-auto lg:absolute lg:right-0 lg:-bottom-6 lg:mb-0 lg:h-[290px] pointer-events-none select-none drop-shadow-xl"
+            className="nouri-teacher block ml-auto -mb-4 h-32 w-auto lg:absolute lg:right-0 lg:-bottom-6 lg:mb-0 lg:h-[290px] pointer-events-none select-none"
           />
           <div className="max-w-3xl relative">
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">Quick guide</p>
