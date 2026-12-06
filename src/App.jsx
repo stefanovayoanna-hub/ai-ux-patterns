@@ -5,7 +5,7 @@ import { RULES } from "./rules.js";
 
 function RuleCard({ rule, i, active, onSelect, innerRef }) {
   return (
-    <div ref={innerRef} data-i={i} className="rule-slot lg:min-h-[78vh] lg:flex lg:items-center">
+    <div ref={innerRef} data-i={i} className="rule-slot">
     <article
       aria-current={active ? "step" : undefined}
       className={`relative w-full rounded-3xl border p-6 lg:p-8 transition-all duration-300 ${
@@ -133,7 +133,7 @@ export default function App() {
           </div>
 
           {/* rules */}
-          <div className="lg:order-1 space-y-5 lg:space-y-0">
+          <div className="lg:order-1 space-y-5 lg:pb-[30vh]">
             {RULES.map((rule, i) => (
               <RuleCard key={rule.label} rule={rule} i={i} active={i === scene} onSelect={select} innerRef={(el) => (refs.current[i] = el)} />
             ))}
