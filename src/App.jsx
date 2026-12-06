@@ -41,12 +41,13 @@ export default function App() {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-5 pt-12 pb-16 lg:pt-20">
         <header className="relative max-w-3xl lg:max-w-[1036px] lg:mx-auto">
+<div className="max-w-3xl">
           <img
             src="/nouri/teacher.webp"
             alt="Nouri the fox in round glasses, holding a pointer like a teacher"
-            className="nouri-teacher block ml-auto -mb-4 h-32 w-auto lg:absolute lg:right-0 lg:-bottom-6 lg:mb-0 lg:h-[290px] pointer-events-none select-none"
+            className="nouri-teacher float-right ml-3 mt-6 h-36 sm:h-44 w-auto lg:float-none lg:ml-0 lg:mt-0 lg:absolute lg:right-0 lg:-bottom-6 lg:h-[290px] pointer-events-none select-none"
           />
-          <div className="max-w-3xl relative">
+          
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">Quick guide</p>
           <h1 className="font-display text-4xl lg:text-6xl font-bold leading-[1.05] mt-3">
             Designing an AI chat people can <span className="text-brand-ink">trust</span>
