@@ -7,8 +7,9 @@ By [Yoanna Stefanova](https://yoannastefanova.com), Senior Product Designer.
 
 ## Patterns
 
-1. **Draft first, the person saves.** The AI prepares a draft with confidence for each item. The person can change amounts, add what the AI missed or remove what isn't there, and only the person saves.
-2. **When it goes wrong, say why and what next.** Unclear photo, a failed save, or a question outside the AI's limits: it says why in plain words and offers ways forward.
+1. **Start from context, not a blank chat.** An empty chat shows where the person is today and suggests the one thing that makes sense now.
+2. **Draft first, the person saves.** The AI prepares a draft with confidence for each item. The person can change amounts, add what the AI missed (with any unit) or remove what isn't there, and only the person saves.
+3. **When it goes wrong, say why and what next.** Unclear photo, a failed save, or a question outside the AI's limits: it says why in plain words and offers ways forward.
 
 ## Run it
 

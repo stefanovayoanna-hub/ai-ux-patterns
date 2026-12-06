@@ -1,9 +1,10 @@
 // Each pattern lives in its own file in /patterns and is listed here.
 // To add a pattern: create patterns/your-pattern.js (see README) and add it to this list.
+import start from "./patterns/start.js";
 import draft from "./patterns/draft.js";
 import unclear from "./patterns/unclear.js";
 
-const patterns = [draft, unclear];
+const patterns = [start, draft, unclear];
 
 const list = document.getElementById("pattern-list");
 const toc = document.getElementById("toc");

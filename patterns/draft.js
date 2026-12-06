@@ -7,6 +7,17 @@ const startItems = [
   { name: "Olive oil", amount: 1, unit: "tbsp", step: 0.5, kcalPer: 119, confidence: "low", note: "Assumed 1 tbsp" },
 ];
 
+// Units a person can pick when adding an ingredient, with a rough step and kcal per unit for the demo.
+const units = {
+  g: { step: 10, kcal: 1.5 },
+  ml: { step: 10, kcal: 0.5 },
+  tbsp: { step: 0.5, kcal: 60 },
+  tsp: { step: 0.5, kcal: 20 },
+  piece: { step: 1, kcal: 80 },
+  slice: { step: 1, kcal: 80 },
+  cup: { step: 0.5, kcal: 200 },
+};
+
 const label = { high: "Sure", medium: "Check", low: "Guess", you: "Added by you" };
 
 export default {
@@ -80,27 +91,36 @@ export default {
 
     const drawAddForm = () => {
       addArea.innerHTML = `
-        <form class="add-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:4px 0">
-          <label style="flex:1;min-width:140px">
+        <form class="add-form" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0">
+          <label style="grid-column:1 / -1">
             <span class="field-label">Ingredient</span>
-            <input class="field" name="name" required placeholder="e.g. Avocado" autocomplete="off">
+            <input class="field" name="ingredient" required placeholder="e.g. Avocado" autocomplete="off">
           </label>
-          <label style="width:96px">
-            <span class="field-label">Grams</span>
-            <input class="field" name="grams" type="number" min="1" value="50" required>
+          <label>
+            <span class="field-label">Amount</span>
+            <input class="field" name="amount" type="number" min="0.5" step="0.5" value="50" required>
           </label>
-          <button class="btn btn-primary" type="submit">Add</button>
-          <button class="btn btn-ghost cancel" type="button">Cancel</button>
+          <label>
+            <span class="field-label">Unit</span>
+            <select class="field" name="unit">
+              ${Object.keys(units).map((u) => `<option value="${u}">${u}</option>`).join("")}
+            </select>
+          </label>
+          <div style="grid-column:1 / -1;display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn btn-ghost cancel" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </div>
         </form>`;
       const form = addArea.querySelector("form");
-      form.name.focus();
+      form.ingredient.focus();
       form.querySelector(".cancel").addEventListener("click", drawAddButton);
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = form.name.value.trim();
-        const grams = Math.max(1, +form.grams.value || 0);
+        const name = form.ingredient.value.trim();
+        const amount = Math.max(0.5, +form.amount.value || 0);
+        const unit = form.unit.value;
         if (!name) return;
-        state.push({ name, amount: grams, unit: "g", step: 10, kcalPer: 1.5, confidence: "you", note: "The AI didn't see this one" });
+        state.push({ name, amount, unit, step: units[unit].step, kcalPer: units[unit].kcal, confidence: "you", note: "The AI didn't see this one" });
         status.textContent = `${name} added to the draft.`;
         drawItems();
         drawAddButton();
