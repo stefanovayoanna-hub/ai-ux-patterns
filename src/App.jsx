@@ -34,6 +34,8 @@ export default function App() {
   const [scene, setScene] = useState(0);
   const last = RULES.length - 1;
   const show = (i) => setScene(Math.min(last, Math.max(0, i)));
+  const [done, setDone] = useState([]);
+  const toggle = (i) => setDone((d) => (d.includes(i) ? d.filter((x) => x !== i) : [...d, i]));
 
   return (
     <div className="min-h-screen">
@@ -52,7 +54,7 @@ export default function App() {
           </div>
         </header>
 
-        <section aria-label="The nine rules" className="mt-12 lg:mt-16">
+        <section id="rules" aria-label="The nine rules" className="mt-12 lg:mt-16 scroll-mt-6">
           {/* progress: nine steps, the reader picks any of them */}
           <div className="flex items-center gap-1.5 lg:max-w-[1036px] lg:mx-auto" role="tablist" aria-label="Rules">
             {RULES.map((r, i) => (
@@ -76,16 +78,31 @@ export default function App() {
           <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-10 lg:gap-24 items-center">
             <div className="min-w-0 max-w-xl">
               <Rule rule={RULES[scene]} i={scene} />
-              <div className="mt-8 flex items-center gap-3">
-                <button onClick={() => show(scene - 1)} disabled={scene === 0} aria-label="Previous rule" className="w-12 h-12 flex-shrink-0 rounded-full border border-border bg-card flex items-center justify-center disabled:opacity-30 hover:border-foreground/40">
-                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-                </button>
-                {scene < last ? (
-                  <button onClick={() => show(scene + 1)} className="h-12 pl-6 pr-5 rounded-full bg-brand text-white text-sm font-semibold flex items-center gap-1.5 hover:bg-brand-ink min-w-0">
-                    <span className="truncate">Next: {RULES[scene + 1].title}</span> <ChevronRight className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <div className="mt-8 grid grid-cols-2 gap-3">
+                {scene > 0 ? (
+                  <button onClick={() => show(scene - 1)} className="group min-w-0 rounded-2xl border border-border bg-card px-4 py-3 text-left hover:border-foreground/40 transition-colors">
+                    <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                      <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" /> Previous
+                    </span>
+                    <span className="block mt-0.5 text-sm font-semibold truncate">{RULES[scene - 1].title}</span>
                   </button>
                 ) : (
-                  <a href="#checklist" className="h-12 px-6 rounded-full bg-brand text-white text-sm font-semibold flex items-center hover:bg-brand-ink">See the checklist</a>
+                  <span />
+                )}
+                {scene < last ? (
+                  <button onClick={() => show(scene + 1)} className="group min-w-0 rounded-2xl bg-brand text-white px-4 py-3 text-right hover:bg-brand-ink transition-colors">
+                    <span className="flex items-center justify-end gap-1 text-xs font-medium text-white/80">
+                      Next <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="block mt-0.5 text-sm font-semibold truncate">{RULES[scene + 1].title}</span>
+                  </button>
+                ) : (
+                  <a href="#checklist" className="min-w-0 rounded-2xl bg-brand text-white px-4 py-3 text-right hover:bg-brand-ink transition-colors">
+                    <span className="flex items-center justify-end gap-1 text-xs font-medium text-white/80">
+                      Next <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="block mt-0.5 text-sm font-semibold truncate">Before you ship</span>
+                  </a>
                 )}
               </div>
             </div>
@@ -98,23 +115,49 @@ export default function App() {
         </section>
 
         <div className="mt-20 max-w-3xl lg:max-w-[1036px] lg:mx-auto">
-            <section className="rounded-3xl bg-foreground text-white p-6 lg:p-8" aria-labelledby="checklist">
-              <h2 id="checklist" className="font-display text-2xl font-bold">Before you ship an AI chat</h2>
-              <p className="text-sm text-white/75 mt-1">Nine questions, one per rule.</p>
-              <ol className="mt-5 space-y-3">
-                {RULES.map((r, i) => (
-                  <li key={r.label} className="flex gap-3 text-sm leading-relaxed">
-                    <span className="w-6 h-6 flex-shrink-0 rounded-full bg-white/15 flex items-center justify-center text-xs font-semibold">{i + 1}</span>
-                    <span>{r.check}</span>
-                  </li>
-                ))}
+            <section className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-orange-100 via-orange-50 to-white border border-orange-200/70 p-6 lg:p-10" aria-labelledby="checklist">
+              <div className="flex flex-col sm:flex-row sm:items-end gap-5 justify-between">
+                <div className="max-w-md">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">Checklist</p>
+                  <h2 id="checklist" className="font-display text-3xl lg:text-4xl font-bold leading-tight mt-2">Before you ship an AI chat</h2>
+                  <p className="text-[15px] text-muted-foreground mt-2">One question per rule. Tick what your chat already does.</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <p className="font-display text-3xl font-bold">{done.length}<span className="text-muted-foreground text-xl">/9</span></p>
+                    <p className="text-xs text-muted-foreground">{done.length === 9 ? "Ready to ship" : "ready"}</p>
+                  </div>
+                  <img src={done.length === 9 ? "/nouri/thumbs-up.webp" : "/nouri/thinking.webp"} alt="" className="w-20 h-20 lg:w-24 lg:h-24 object-contain drop-shadow-md" />
+                </div>
+              </div>
+              <div className="mt-5 h-2 rounded-full bg-white/80 overflow-hidden" aria-hidden="true">
+                <div className="h-full bg-brand rounded-full transition-all duration-500" style={{ width: `${(done.length / 9) * 100}%` }} />
+              </div>
+              <ol className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {RULES.map((r, i) => {
+                  const on = done.includes(i);
+                  return (
+                    <li key={r.label} className={`rounded-2xl border p-4 flex flex-col gap-3 transition-colors ${on ? "bg-white border-emerald-300" : "bg-white/70 border-white"}`}>
+                      <label className="flex gap-3 items-start cursor-pointer">
+                        <input type="checkbox" checked={on} onChange={() => toggle(i)} className="sr-only peer" />
+                        <span className={`w-6 h-6 flex-shrink-0 rounded-lg border-2 flex items-center justify-center peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-ink ${on ? "bg-emerald-600 border-emerald-600 text-white" : "border-foreground/25 bg-white"}`}>
+                          {on && <Check className="w-4 h-4" aria-hidden="true" />}
+                        </span>
+                        <span className="text-sm leading-relaxed">{r.check}</span>
+                      </label>
+                      <button onClick={() => { show(i); document.getElementById("rules")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-auto self-start text-xs font-semibold text-brand-ink hover:underline underline-offset-2">
+                        {i + 1}. {r.label} · see the rule
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
             </section>
         </div>
       </div>
 
       <footer className="border-t border-border">
-        <div className="max-w-7xl mx-auto px-5 py-8 text-sm text-muted-foreground flex flex-wrap gap-x-6 gap-y-2 justify-between">
+        <div className="max-w-[1076px] mx-auto px-5 py-8 text-sm text-muted-foreground flex flex-wrap gap-x-6 gap-y-2 justify-between">
           <span>Yoanna Stefanova · yoannastefanova.com</span>
           <a className="underline underline-offset-2" href="https://github.com/stefanovayoanna-hub/ai-ux-patterns">Each change is a pull request on GitHub</a>
         </div>
