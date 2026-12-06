@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, ArrowRight, Camera, Check, ChevronDown, ImagePlus, Info, Loader2, Minus, PenLine,
   Plus, RotateCcw, Send, Sparkles, Square, Undo2, Utensils, AlertTriangle, Stethoscope, X,
+  ThumbsUp, ThumbsDown, Brain,
 } from "lucide-react";
 import { NouriAvatar, NouriPose, NouriSplash, NouriIntro } from "./Nouri.jsx";
 
@@ -519,6 +520,141 @@ function SceneLimits() {
   );
 }
 
+/* ---------- feedback ---------- */
+
+const REASONS = ["Wrong portion", "Wrong food", "Missed something", "Other"];
+
+function SceneFeedback() {
+  const [vote, setVote] = useState(null);
+  const [reason, setReason] = useState(null);
+  return (
+    <div className="space-y-4">
+      <AiRow>
+        <AiText>
+          <span className="flex items-center gap-1.5 font-semibold mb-1"><Check className="w-4 h-4 text-emerald-600" aria-hidden="true" /> Lunch logged · 612 kcal</span>
+          Chicken grain bowl with quinoa. You have 248 kcal left for today.
+        </AiText>
+        <div className="flex items-center gap-2 pl-1">
+          <span className="text-[11px] text-muted-foreground mr-1">How did I do?</span>
+          {[["up", ThumbsUp, "Good estimate"], ["down", ThumbsDown, "Not right"]].map(([v, Icon, label]) => (
+            <button
+              key={v}
+              onClick={() => { setVote(v); setReason(null); }}
+              aria-pressed={vote === v}
+              aria-label={label}
+              className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors ${vote === v ? "bg-brand text-white border-brand" : "bg-card border-border text-muted-foreground hover:text-foreground"}`}
+            >
+              <Icon className="w-4 h-4" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </AiRow>
+
+      {vote === "down" && !reason && (
+        <AiRow>
+          <AiText>Thanks for telling me. What was off?</AiText>
+          <div className="flex flex-wrap gap-2">
+            {REASONS.map((r) => (
+              <button key={r} onClick={() => setReason(r)} className="h-9 px-3.5 rounded-full bg-card border border-border text-[13px] font-medium hover:border-brand">
+                {r}
+              </button>
+            ))}
+          </div>
+        </AiRow>
+      )}
+
+      {vote === "down" && reason && (
+        <>
+          <UserText>{reason}</UserText>
+          <AiRow>
+            <AiText>
+              Got it. {reason === "Wrong portion"
+                ? "Next time I’ll ask about the rice portion before I guess."
+                : reason === "Wrong food"
+                ? "Next time I’ll ask when two foods look alike, like rice and quinoa."
+                : reason === "Missed something"
+                ? "Next time I’ll ask if there’s anything under the toppings."
+                : "Tell me in a few words and I’ll fix this entry."}
+            </AiText>
+            <p className="text-[11px] text-muted-foreground pl-1">Your feedback only shapes your own suggestions.</p>
+          </AiRow>
+        </>
+      )}
+
+      {vote === "up" && (
+        <AiRow>
+          <AiText>Great, thanks! I’ll keep estimating bowls like this the same way.</AiText>
+        </AiRow>
+      )}
+    </div>
+  );
+}
+
+/* ---------- memory ---------- */
+
+const MEMORIES = [
+  { id: "dairy", text: "Doesn’t eat dairy", from: "Today, in chat", fresh: true },
+  { id: "goal", text: "Goal: 1,900 kcal a day", from: "Your settings" },
+  { id: "grams", text: "Prefers grams over cups", from: "2 weeks ago, in chat" },
+  { id: "train", text: "Trains Mon, Wed and Fri", from: "Your workout log" },
+];
+
+function SceneMemory() {
+  const [list, setList] = useState(MEMORIES);
+  const [last, setLast] = useState(null);
+  const [on, setOn] = useState(true);
+  const forget = (m) => { setLast(m); setList((l) => l.filter((x) => x.id !== m.id)); };
+  const undo = () => { setList((l) => MEMORIES.filter((m) => m.id === last.id || l.some((x) => x.id === m.id))); setLast(null); };
+  return (
+    <div className="space-y-4">
+      <UserText>I don’t eat dairy anymore.</UserText>
+      <AiRow>
+        <AiText>Got it. I won’t suggest dairy from now on.</AiText>
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold text-brand-ink pl-1"><Brain className="w-3.5 h-3.5" aria-hidden="true" /> Memory updated</p>
+      </AiRow>
+
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
+        <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold">What I remember</p>
+            <p className="text-[11px] text-muted-foreground">Only things you told me or set yourself.</p>
+          </div>
+          <button
+            role="switch"
+            aria-checked={on}
+            aria-label="Use memory"
+            onClick={() => setOn(!on)}
+            className={`w-11 h-6 rounded-full p-0.5 transition-colors flex-shrink-0 ${on ? "bg-brand" : "bg-foreground/20"}`}
+          >
+            <span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
+          </button>
+        </div>
+        {on ? (
+          <ul className="divide-y divide-border">
+            {list.map((m) => (
+              <li key={m.id} className="px-4 py-2.5 flex items-center gap-3">
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm">{m.text} {m.fresh && <span className="ml-1 text-[10px] font-semibold uppercase tracking-wide text-brand-ink">New</span>}</span>
+                  <span className="block text-[11px] text-muted-foreground">{m.from}</span>
+                </span>
+                <button onClick={() => forget(m)} className="h-9 px-3 rounded-full border border-border text-xs font-semibold hover:border-foreground/40">Forget</button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 pb-3 text-[13px] text-muted-foreground">Memory is off. I won’t save or use anything from our chats.</p>
+        )}
+        {last && on && (
+          <div className="px-4 py-2.5 bg-muted/60 flex items-center justify-between text-[13px]">
+            <span>Forgotten: {last.text.toLowerCase()}</span>
+            <button onClick={undo} className="font-semibold text-brand-ink inline-flex items-center gap-1 min-h-[32px]"><Undo2 className="w-3.5 h-3.5" aria-hidden="true" /> Undo</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- the phone ---------- */
 
 export default function Phone({ scene, go }) {
@@ -558,6 +694,8 @@ export default function Phone({ scene, go }) {
     6: { placeholder: "Ask Nouri or snap a meal…" },
     7: { placeholder: "Describe your meal…" },
     8: { placeholder: "Ask Nouri…" },
+    9: { placeholder: "Ask Nouri or snap a meal…" },
+    10: { placeholder: "Ask Nouri…" },
   }[scene];
 
   return (
@@ -588,6 +726,8 @@ export default function Phone({ scene, go }) {
               {scene === 6 && <SceneLogged items={fixed || items} mealType={mealType} back={() => go(fixed ? 5 : 4)} />}
               {scene === 7 && <SceneUnsure />}
               {scene === 8 && <SceneLimits />}
+              {scene === 9 && <SceneFeedback />}
+              {scene === 10 && <SceneMemory />}
             </motion.div>
           </AnimatePresence>
         </div>

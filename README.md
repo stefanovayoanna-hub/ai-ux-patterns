@@ -1,6 +1,6 @@
 # Designing an AI chat people can trust
 
-A quick guide with nine rules for putting an AI chat inside a product. Each rule has a live example from Nouri, the AI coach in my nutrition app Bite & Burn. The phone preview works, so you can tap through it.
+A quick guide with eleven rules for putting an AI chat inside a product. Each rule has a live example from Nouri, the AI coach in my nutrition app Bite & Burn. The phone preview works, so you can tap through it.
 
 Live: https://aichat.yoannastefanova.com
 
@@ -13,7 +13,7 @@ npm run dev
 
 ## Where things live
 
-- `src/rules.js` holds the nine rules (title, what the AI does, what the person does, why, checklist question).
+- `src/rules.js` holds the eleven rules (title, what the AI does, what the person does, why, checklist question).
 - `src/components/Phone.jsx` holds the phone scenes, one per rule.
 - `src/App.jsx` is the page layout.
 - `public/nouri/` has the Nouri images.

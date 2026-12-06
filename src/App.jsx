@@ -46,7 +46,7 @@ export default function App() {
             Designing an AI chat people can <span className="text-brand-ink">trust</span>
           </h1>
           <p className="text-base lg:text-lg text-muted-foreground mt-5 leading-relaxed">
-            Nine rules I follow when I put an AI chat inside a product. Each one has a live example from Nouri, the AI coach I designed for my nutrition app Bite &amp; Burn. Pick a rule, then tap around in the phone. It works.
+            Eleven rules I follow when I put an AI chat inside a product. Each one has a live example from Nouri, the AI coach I designed for my nutrition app Bite &amp; Burn. Pick a rule, then tap around in the phone. It works.
           </p>
           <p className="text-sm text-muted-foreground mt-5">
             By <a className="font-semibold text-foreground underline underline-offset-2" href="https://yoannastefanova.com">Yoanna Stefanova</a>, Senior Product Designer
@@ -54,8 +54,8 @@ export default function App() {
           </div>
         </header>
 
-        <section id="rules" aria-label="The nine rules" className="mt-12 lg:mt-16 scroll-mt-6">
-          {/* progress: nine steps, the reader picks any of them */}
+        <section id="rules" aria-label="The rules" className="mt-12 lg:mt-16 scroll-mt-6">
+          {/* progress: one step per rule, the reader picks any of them */}
           <div className="flex items-center gap-1.5 lg:max-w-[1036px] lg:mx-auto" role="tablist" aria-label="Rules">
             {RULES.map((r, i) => (
               <button
@@ -124,14 +124,14 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <p className="font-display text-3xl font-bold">{done.length}<span className="text-muted-foreground text-xl">/9</span></p>
-                    <p className="text-xs text-muted-foreground">{done.length === 9 ? "Ready to ship" : "ready"}</p>
+                    <p className="font-display text-3xl font-bold">{done.length}<span className="text-muted-foreground text-xl">/{RULES.length}</span></p>
+                    <p className="text-xs text-muted-foreground">{done.length === RULES.length ? "Ready to ship" : "ready"}</p>
                   </div>
-                  <img src={done.length === 9 ? "/nouri/thumbs-up.webp" : "/nouri/wave.webp"} alt="" className="h-36 lg:h-44 w-auto object-contain drop-shadow-md -mb-2" />
+                  <img src={done.length === RULES.length ? "/nouri/thumbs-up.webp" : "/nouri/wave.webp"} alt="" className="h-36 lg:h-44 w-auto object-contain drop-shadow-md -mb-2" />
                 </div>
               </div>
               <div className="mt-5 h-2 rounded-full bg-white/80 overflow-hidden" aria-hidden="true">
-                <div className="h-full bg-brand rounded-full transition-all duration-500" style={{ width: `${(done.length / 9) * 100}%` }} />
+                <div className="h-full bg-brand rounded-full transition-all duration-500" style={{ width: `${(done.length / RULES.length) * 100}%` }} />
               </div>
               <ol className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {RULES.map((r, i) => {
