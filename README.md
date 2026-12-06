@@ -1,37 +1,27 @@
-# AI UX Patterns
+# Designing an AI chat people can trust
 
-Small, live patterns for designing AI that people can trust and control.
-Each pattern solves one moment where an AI can go wrong, and shows how the person stays in charge.
+A quick guide with nine rules for putting an AI chat inside a product. Each rule has a live example from Nouri, the AI coach in my nutrition app Bite & Burn. The phone preview works, so you can tap through it.
 
-By [Yoanna Stefanova](https://yoannastefanova.com), Senior Product Designer.
+Live: https://ai-ux-patterns-jade.vercel.app
 
-## Patterns
-
-1. **Draft first, the person saves.** The AI prepares a draft with confidence for each item; only the person saves.
-2. **Unclear input, no guessing.** When the AI can't read the input, it says why and offers ways forward.
-
-## Run it
-
-No build step. Open `index.html` through any local server, for example:
+## Run it locally
 
 ```
-npx serve .
+npm install
+npm run dev
 ```
 
-The live page is published with GitHub Pages from the `main` branch.
+## Where things live
 
-## Add a pattern
+- `src/rules.js` holds the nine rules (title, what the AI does, what the person does, why, checklist question).
+- `src/components/Phone.jsx` holds the phone scenes, one per rule.
+- `src/App.jsx` is the page layout.
+- `public/nouri/` has the Nouri images.
 
-Each pattern is its own file in `patterns/` and its own pull request.
+## Adding a rule
 
-1. Create a branch, for example `pattern/why-this-answer`.
-2. Add `patterns/your-pattern.js` that exports:
-   - `id`: short id used in the URL
-   - `title`: the pattern name
-   - `principle`: one sentence, the rule of the pattern
-   - `why`: two or three short reasons
-   - `render(root)`: builds the live demo inside `root`
-3. Import it in `main.js` and add it to the `patterns` list.
-4. Use the tokens in `styles.css` (colors, spacing, radius). Don't hardcode new colors.
-5. Check accessibility: text contrast passes WCAG AA, buttons are at least 44px, everything works with the keyboard.
-6. Open a pull request with a short description and a before/after screenshot.
+1. Add an entry to `src/rules.js`.
+2. Add a matching scene in `src/components/Phone.jsx`.
+3. Open a pull request. Vercel builds a preview link for it.
+
+By Yoanna Stefanova
