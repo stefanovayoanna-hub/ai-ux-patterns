@@ -52,7 +52,7 @@ export const RULES = [
     label: "Logged",
     title: "Confirm what changed, with a way back",
     ai: "Confirms what it saved and what it means for the day.",
-    you: "Can undo for a few seconds, or open the entry in Meals.",
+    you: "Can undo for a few seconds, or open the entry in the Journal.",
     why: "An AI that changes your data needs a visible receipt and an easy undo.",
     check: "After a change, is there a receipt and an undo?",
   },

@@ -442,7 +442,7 @@ function SceneLogged({ items, mealType, back }) {
             <button onClick={back} disabled={secs === 0} className={`h-10 px-3 rounded-full border text-[13px] font-medium flex items-center justify-center gap-1.5 whitespace-nowrap ${secs === 0 ? "opacity-40" : "border-border"}`}>
               <Undo2 className="w-4 h-4" aria-hidden="true" /> Undo{secs > 0 ? ` (${secs}s)` : ""}
             </button>
-            <span className="h-10 px-3 flex-1 rounded-full bg-muted text-[13px] font-medium flex items-center justify-center gap-1.5 whitespace-nowrap"><Utensils className="w-4 h-4" aria-hidden="true" /> Open in Meals</span>
+            <span className="h-10 px-3 flex-1 rounded-full bg-muted text-[13px] font-medium flex items-center justify-center gap-1.5 whitespace-nowrap"><Utensils className="w-4 h-4" aria-hidden="true" /> Open in Journal</span>
           </div>
         </div>
       </AiRow>
@@ -501,7 +501,7 @@ function SceneLimits() {
               <p>Based on your last 7 days:</p>
               <p>• 4 of 6 lunches had under 20 g protein</p>
               <p>• Your goal is 120 g a day, average was 84 g</p>
-              <p className="pt-1 text-foreground/70">Only your meal log is used. Edit or delete any entry in Meals.</p>
+              <p className="pt-1 text-foreground/70">Only your meal log is used. Edit or delete any entry in the Journal.</p>
             </div>
           )}
         </div>

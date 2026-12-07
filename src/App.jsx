@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Phone from "./components/Phone.jsx";
+import InPractice from "./components/InPractice.jsx";
 import { RULES } from "./rules.js";
 
 function Rule({ rule, i }) {
@@ -161,6 +162,8 @@ export default function App() {
               </ol>
             </section>
         </div>
+
+        <InPractice />
       </div>
 
       <footer className="border-t border-border">
