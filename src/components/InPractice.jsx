@@ -1,7 +1,7 @@
 import React from "react";
-import { Clock } from "lucide-react";
+import { Clock, Repeat } from "lucide-react";
 
-// "Sentient Design in practice": three things in the real Nouri app, each with a small example.
+// "Sentient Design in practice": four things in the real Nouri app, each with a small example.
 
 function HomeCard() {
   return (
@@ -52,6 +52,26 @@ function LimitStates() {
   );
 }
 
+function UsualCard() {
+  const rows = [["Overnight oats with berries", "380 kcal · 16 g protein"], ["Greek yogurt with granola", "310 kcal · 21 g protein"]];
+  return (
+    <div className="rounded-3xl bg-brand text-white p-4 flex flex-col gap-2">
+      <p className="text-xs flex items-center gap-1.5"><Repeat className="w-3.5 h-3.5" aria-hidden="true" /> 07:40 · weekday morning</p>
+      <p className="font-semibold">One of your usual breakfasts?</p>
+      {rows.map(([name, meta]) => (
+        <div key={name} className="bg-white text-foreground rounded-2xl py-2 pl-3 pr-2 flex items-center gap-2">
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-semibold truncate">{name}</p>
+            <p className="text-[11px] text-muted-foreground">{meta}</p>
+          </div>
+          <span className="h-8 px-3 rounded-full bg-brand/10 text-brand-ink text-xs font-semibold flex items-center">Use</span>
+        </div>
+      ))}
+      <p className="text-[11px] leading-relaxed">You had these on 8 of your last 10 weekday mornings.</p>
+    </div>
+  );
+}
+
 const POINTS = [
   {
     title: "Home changes with your day",
@@ -68,6 +88,11 @@ const POINTS = [
     text: "The live demo gives each person 10 AI actions a day. A small bar shows how many are left. When they run out, Nouri says so calmly and points back to your day.",
     example: <LimitStates />,
   },
+  {
+    title: "It learns your usuals",
+    text: "Casual intelligence: Nouri notices the meals you repeat, with weekdays and weekends kept apart, and offers them as one-tap drafts. Simple rules, no AI, a reason on every suggestion, and you still tap Log. “Not today” hides it, and three no’s in a row pause it for a week.",
+    example: <UsualCard />,
+  },
 ];
 
 export default function InPractice() {
@@ -78,12 +103,12 @@ export default function InPractice() {
       <p className="text-[15px] lg:text-base text-muted-foreground mt-3 leading-relaxed max-w-2xl">
         I’m reading{" "}
         <a className="font-semibold text-foreground underline underline-offset-2" href="https://rosenfeldmedia.com/books/sentient-design/">Sentient Design</a>{" "}
-        by Josh Clark and Veronika Kindred. Their main idea is that the interface should adapt to the person, instead of the person adapting to the interface. These are three places where I applied it in Nouri.
+        by Josh Clark and Veronika Kindred. Their main idea is that the interface should adapt to the person, instead of the person adapting to the interface. These are four places where I applied it in Nouri.
       </p>
-      <ol className="mt-8 grid gap-4 lg:grid-cols-3">
+      <ol className="mt-8 grid gap-4 lg:grid-cols-2">
         {POINTS.map((p, i) => (
           <li key={p.title} className="rounded-[28px] bg-card border border-border p-5 flex flex-col gap-4 shadow-ai-sm">
-            <div className="rounded-3xl bg-background p-4 lg:h-[260px] flex flex-col justify-center">{p.example}</div>
+            <div className="rounded-3xl bg-background p-4 lg:h-[280px] flex flex-col justify-center"><div className="w-full max-w-[340px] mx-auto">{p.example}</div></div>
             <div>
               <p className="text-xs font-semibold text-brand-ink">{i + 1}</p>
               <h3 className="font-display text-lg font-bold leading-snug mt-0.5">{p.title}</h3>
