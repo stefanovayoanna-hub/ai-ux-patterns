@@ -1,59 +1,98 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import Phone from "./components/Phone.jsx";
 import InPractice from "./components/InPractice.jsx";
 import { RULES } from "./rules.js";
 
+// Each rule plays in when its screen arrives: the text rises line by line.
+const rise = {
+  hidden: { opacity: 0, y: 36, filter: "blur(6px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } },
+};
+
 function Rule({ rule, i }) {
   return (
-    <div>
-      <p className="text-sm font-semibold text-brand-ink">Rule {i + 1} of {RULES.length}</p>
-      <h2 className="font-display text-3xl lg:text-5xl font-bold leading-tight mt-2">{rule.title}</h2>
+    <motion.div variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
+      <motion.p variants={rise} className="text-sm font-semibold text-brand-ink">Rule {i + 1} of {RULES.length}</motion.p>
+      <motion.h2 variants={rise} className="font-display text-3xl lg:text-5xl font-bold leading-tight mt-2">{rule.title}</motion.h2>
       <div className="grid gap-3 mt-6">
-        <div className="rounded-2xl bg-card border border-border p-4">
+        <motion.div variants={rise} className="rounded-2xl bg-card border border-border p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> The AI
           </p>
           <p className="text-[15px] mt-1.5">{rule.ai}</p>
-        </div>
-        <div className="rounded-2xl bg-card border border-border p-4">
+        </motion.div>
+        <motion.div variants={rise} className="rounded-2xl bg-card border border-border p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 flex items-center gap-1">
             <Check className="w-3.5 h-3.5" aria-hidden="true" /> The person
           </p>
           <p className="text-[15px] mt-1.5">{rule.you}</p>
-        </div>
+        </motion.div>
       </div>
-      <p className="text-[15px] text-muted-foreground mt-5 leading-relaxed">
+      <motion.p variants={rise} className="text-[15px] text-muted-foreground mt-5 leading-relaxed">
         <b className="text-foreground">Why: </b>
         {rule.why}
-      </p>
-    </div>
+      </motion.p>
+    </motion.div>
   );
 }
 
-// One phone beside (desktop) or below (phones) each rule, started only when it scrolls near, so its animation plays in view.
+// The phone swings in from the side, tilting flat as it lands.
+const swing = {
+  hidden: { opacity: 0, x: 80, y: 30, rotateY: -28, rotateZ: 4, scale: 0.9 },
+  show: { opacity: 1, x: 0, y: 0, rotateY: 0, rotateZ: 0, scale: 1, transition: { type: "spring", stiffness: 70, damping: 16, delay: 0.15 } },
+};
+
+// One phone beside (desktop) or below (phones) each rule, started only when it scrolls near, so its
+// animation plays in view. On wide screens it shrinks so the whole rule fits one screen.
 function LazyPhone({ scene, go }) {
   const ref = useRef(null);
   const [seen, setSeen] = useState(false);
+  const [k, setK] = useState(1);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin: "0px 0px -20% 0px" });
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin: "0px 0px 20% 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    const fit = () => {
+      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav")) || 70;
+      setK(window.innerWidth >= 1024 ? Math.min(1, Math.max(0.55, (window.innerHeight - nav - 64) / 760)) : 1);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("resize", fit);
+    };
   }, []);
   return (
-    <div ref={ref} className="flex flex-col items-center">
+    <motion.div ref={ref} variants={swing} style={{ transformPerspective: 1200 }} className="flex flex-col items-center">
       {/* same size before and after it starts, so jumping to a rule lands in the right place */}
-      {seen ? <Phone scene={scene} go={go} /> : <div className="w-full max-w-[380px] h-[760px]" aria-hidden="true" />}
+      <div style={{ width: 380 * k, height: 760 * k }} className="max-w-full">
+        <div style={{ width: 380, transform: k < 1 ? `scale(${k})` : undefined, transformOrigin: "top left" }} className="max-w-[calc(100vw-40px)]">
+          {seen ? <Phone scene={scene} go={go} /> : <div className="w-full h-[760px]" aria-hidden="true" />}
+        </div>
+      </div>
       <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap around inside the phone.</p>
-    </div>
+    </motion.div>
   );
 }
 
 export default function App() {
   const [scene, setScene] = useState(0);
   const lock = useRef(0);
+  const navRef = useRef(null);
+  const still = useReducedMotion();
+
+  // The tabs' height, so each rule fills exactly the screen below them.
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--nav", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [done, setDone] = useState([]);
   const toggle = (i) => setDone((d) => (d.includes(i) ? d.filter((x) => x !== i) : [...d, i]));
 
@@ -80,7 +119,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen snap-top">
       <div className="max-w-7xl mx-auto px-5 pt-12 pb-16 lg:pt-20">
         <header className="relative max-w-3xl lg:max-w-[1036px] lg:mx-auto">
 <div className="max-w-3xl">
@@ -105,7 +144,7 @@ export default function App() {
 
         <section id="rules" aria-label="The rules" className="mt-12 lg:mt-16">
           {/* tabs: show which rule is on screen; click one to jump to it */}
-          <nav aria-label="Rules" className="sticky top-0 z-20 -mx-5 px-5 pt-2 pb-2 bg-background/90 backdrop-blur border-b border-border/60 lg:max-w-[1076px] lg:mx-auto">
+          <nav ref={navRef} aria-label="Rules" className="sticky top-0 z-20 -mx-5 px-5 pt-2 pb-2 bg-background/90 backdrop-blur border-b border-border/60 lg:max-w-[1076px] lg:mx-auto">
             <p className="lg:hidden text-xs pt-1 flex gap-2 min-w-0">
               <span className="font-semibold text-brand-ink whitespace-nowrap">Rule {scene + 1} of {RULES.length}</span>
               <span className="truncate text-muted-foreground">{RULES[scene].title}</span>
@@ -131,23 +170,26 @@ export default function App() {
 
           <ol className="mt-6 list-none p-0 m-0">
             {RULES.map((r, i) => (
-              <li
+              <motion.li
                 key={r.label}
                 id={`rule-${i + 1}`}
                 data-rule
                 data-i={i}
-                className="scroll-mt-16 lg:scroll-mt-20 py-10 lg:py-16 border-b border-border/60 last:border-0 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-8 lg:gap-24 items-center"
+                initial={still ? false : "hidden"}
+                whileInView="show"
+                viewport={{ amount: 0.45 }}
+                className="snap-rule py-10 border-b border-border/60 last:border-0 lg:border-0 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-8 lg:gap-24 items-center"
               >
                 <div className="min-w-0 max-w-xl">
                   <Rule rule={r} i={i} />
                 </div>
                 <LazyPhone scene={i} go={show} />
-              </li>
+              </motion.li>
             ))}
           </ol>
         </section>
 
-        <div className="mt-20 max-w-3xl lg:max-w-[1036px] lg:mx-auto">
+        <div className="snap-block mt-20 max-w-3xl lg:max-w-[1036px] lg:mx-auto">
             <section className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-orange-100 via-orange-50 to-white border border-orange-200/70 p-6 lg:p-10" aria-labelledby="checklist">
               <div className="flex flex-col sm:flex-row sm:items-end gap-5 justify-between">
                 <div className="max-w-md">
@@ -188,10 +230,12 @@ export default function App() {
             </section>
         </div>
 
-        <InPractice />
+        <div className="snap-block">
+          <InPractice />
+        </div>
       </div>
 
-      <footer className="border-t border-border">
+      <footer className="snap-end-block border-t border-border">
         <div className="max-w-[1076px] mx-auto px-5 py-8 text-sm text-muted-foreground flex flex-wrap gap-x-6 gap-y-2 justify-between">
           <span>Yoanna Stefanova · yoannastefanova.com</span>
           <a className="underline underline-offset-2" href="https://github.com/stefanovayoanna-hub/ai-ux-patterns">Each change is a pull request on GitHub</a>
