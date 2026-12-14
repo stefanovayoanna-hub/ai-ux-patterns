@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Check, Sparkles } from "lucide-react";
 import Phone from "./components/Phone.jsx";
 import InPractice from "./components/InPractice.jsx";
 import { RULES } from "./rules.js";
 
 function Rule({ rule, i }) {
   return (
-    <article aria-live="polite">
+    <div>
       <p className="text-sm font-semibold text-brand-ink">Rule {i + 1} of {RULES.length}</p>
       <h2 className="font-display text-3xl lg:text-5xl font-bold leading-tight mt-2">{rule.title}</h2>
       <div className="grid gap-3 mt-6">
@@ -27,16 +27,94 @@ function Rule({ rule, i }) {
         <b className="text-foreground">Why: </b>
         {rule.why}
       </p>
-    </article>
+    </div>
+  );
+}
+
+// True on wide screens, where one phone stays fixed beside the rules.
+function useDesktop() {
+  const q = "(min-width: 1024px)";
+  const [on, setOn] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setOn(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return on;
+}
+
+// Desktop: one phone that stays on screen while the rules scroll. On short screens it shrinks to fit.
+function StickyPhone({ scene, go }) {
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const fit = () => setK(Math.min(1, Math.max(0.6, (window.innerHeight - 130) / 760)));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return (
+    <div className="sticky top-20 flex flex-col items-center">
+      <div style={{ width: 380 * k, height: 760 * k }}>
+        <div style={{ width: 380, transform: `scale(${k})`, transformOrigin: "top left" }}>
+          <Phone scene={scene} go={go} />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap around inside the phone.</p>
+    </div>
+  );
+}
+
+// Phones: one phone under each rule, started only when it scrolls near, so its animation plays in view.
+function LazyPhone({ scene, go }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin: "0px 0px -20% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="flex flex-col items-center min-h-[600px]">
+      {seen && <Phone scene={scene} go={go} />}
+      <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap around inside the phone.</p>
+    </div>
   );
 }
 
 export default function App() {
+  const desktop = useDesktop();
   const [scene, setScene] = useState(0);
-  const last = RULES.length - 1;
-  const show = (i) => setScene(Math.min(last, Math.max(0, i)));
+  const lock = useRef(0);
   const [done, setDone] = useState([]);
   const toggle = (i) => setDone((d) => (d.includes(i) ? d.filter((x) => x !== i) : [...d, i]));
+
+  // The rule crossing the middle of the screen is the one shown in the phone.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < lock.current) return;
+        entries.forEach((e) => e.isIntersecting && setScene(Number(e.target.dataset.i)));
+      },
+      { rootMargin: "-50% 0px -50% 0px" }
+    );
+    document.querySelectorAll("[data-rule]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [desktop]);
+
+  // Taps inside the phone and "see the rule" links scroll to that rule.
+  const show = (i) => {
+    const el = document.getElementById(`rule-${i + 1}`);
+    if (!el) return;
+    if (desktop) {
+      setScene(i);
+      lock.current = Date.now() + 900;
+    }
+    el.scrollIntoView({ behavior: "smooth", block: desktop ? "center" : "start" });
+  };
 
   return (
     <div className="min-h-screen">
@@ -54,7 +132,7 @@ export default function App() {
             Designing an AI chat people can <span className="text-brand-ink">trust</span>
           </h1>
           <p className="text-base lg:text-lg text-muted-foreground mt-5 leading-relaxed">
-            Eleven rules I follow when I put an AI chat inside a product. Each one has a live example from Nouri, the AI coach I designed for my nutrition app Bite &amp; Burn. Pick a rule, then tap around in the phone. It works.
+            Eleven rules I follow when I put an AI chat inside a product. Each one has a live example from Nouri, the AI coach I designed for my nutrition app Bite &amp; Burn. Scroll through the rules and tap around in the phone. It works.
           </p>
           <p className="text-sm text-muted-foreground mt-5">
             By <a className="font-semibold text-foreground underline underline-offset-2" href="https://yoannastefanova.com">Yoanna Stefanova</a>, Senior Product Designer
@@ -62,63 +140,45 @@ export default function App() {
           </div>
         </header>
 
-        <section id="rules" aria-label="The rules" className="mt-12 lg:mt-16 scroll-mt-6">
-          {/* progress: one step per rule, the reader picks any of them */}
-          <div className="flex items-center gap-1.5 lg:max-w-[1036px] lg:mx-auto" role="tablist" aria-label="Rules">
-            {RULES.map((r, i) => (
-              <button
-                key={r.label}
-                role="tab"
-                aria-selected={i === scene}
-                aria-label={`Rule ${i + 1}: ${r.title}`}
-                title={r.title}
-                onClick={() => show(i)}
-                className="group flex-1 min-w-0 pt-3 pb-1 text-left"
-              >
-                <span className={`block h-1.5 rounded-full transition-colors ${i === scene ? "bg-brand" : i < scene ? "bg-brand/35" : "bg-foreground/10 group-hover:bg-foreground/25"}`} />
-                <span className={`hidden lg:block mt-2.5 text-xs truncate transition-colors ${i === scene ? "font-semibold text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
-                  {i + 1}. {r.label}
-                </span>
-              </button>
-            ))}
+        <section id="rules" aria-label="The rules" className="mt-12 lg:mt-16">
+          {/* where you are: a thin progress line, not tabs */}
+          <div className="sticky top-0 z-20 -mx-5 px-5 py-3 bg-background/90 backdrop-blur border-b border-border/60 lg:max-w-[1076px] lg:mx-auto">
+            <div className="flex items-center justify-between gap-4 text-xs">
+              <span className="font-semibold text-brand-ink whitespace-nowrap">Rule {scene + 1} of {RULES.length}</span>
+              <span className="truncate text-muted-foreground">{RULES[scene].title}</span>
+            </div>
+            <div className="mt-2 h-1 rounded-full bg-foreground/10 overflow-hidden" aria-hidden="true">
+              <div className="h-full bg-brand rounded-full transition-all duration-300" style={{ width: `${((scene + 1) / RULES.length) * 100}%` }} />
+            </div>
           </div>
 
-          <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-10 lg:gap-24 items-center">
-            <div className="min-w-0 max-w-xl">
-              <Rule rule={RULES[scene]} i={scene} />
-              <div className="mt-8 grid grid-cols-2 gap-3">
-                {scene > 0 ? (
-                  <button onClick={() => show(scene - 1)} className="group min-w-0 rounded-2xl border border-border bg-card px-4 py-3 text-left hover:border-foreground/40 transition-colors">
-                    <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                      <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" /> Previous
-                    </span>
-                    <span className="block mt-0.5 text-sm font-semibold truncate">{RULES[scene - 1].title}</span>
-                  </button>
-                ) : (
-                  <span />
-                )}
-                {scene < last ? (
-                  <button onClick={() => show(scene + 1)} className="group min-w-0 rounded-2xl bg-brand text-white px-4 py-3 text-right hover:bg-brand-ink transition-colors">
-                    <span className="flex items-center justify-end gap-1 text-xs font-medium text-white/80">
-                      Next <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
-                    <span className="block mt-0.5 text-sm font-semibold truncate">{RULES[scene + 1].title}</span>
-                  </button>
-                ) : (
-                  <a href="#checklist" className="min-w-0 rounded-2xl bg-brand text-white px-4 py-3 text-right hover:bg-brand-ink transition-colors">
-                    <span className="flex items-center justify-end gap-1 text-xs font-medium text-white/80">
-                      Next <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
-                    <span className="block mt-0.5 text-sm font-semibold truncate">Before you ship</span>
-                  </a>
-                )}
-              </div>
-            </div>
+          <div className="mt-6 lg:mt-0 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-10 lg:gap-24">
+            <ol className="min-w-0 max-w-xl list-none p-0 m-0">
+              {RULES.map((r, i) => (
+                <li
+                  key={r.label}
+                  id={`rule-${i + 1}`}
+                  data-rule
+                  data-i={i}
+                  className="scroll-mt-24 py-10 lg:py-0 lg:min-h-[85vh] lg:flex lg:items-center border-b border-border/60 last:border-0 lg:border-0"
+                >
+                  <div className="w-full">
+                    <Rule rule={r} i={i} />
+                    {!desktop && (
+                      <div className="mt-8">
+                        <LazyPhone scene={i} go={show} />
+                      </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
 
-            <div className="flex flex-col items-center">
-              <Phone scene={scene} go={show} />
-              <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap around inside the phone.</p>
-            </div>
+            {desktop && (
+              <div className="relative">
+                <StickyPhone scene={scene} go={show} />
+              </div>
+            )}
           </div>
         </section>
 
@@ -153,7 +213,7 @@ export default function App() {
                         </span>
                         <span className="text-sm leading-relaxed">{r.check}</span>
                       </label>
-                      <button onClick={() => { show(i); document.getElementById("rules")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-auto self-start text-xs font-semibold text-brand-ink hover:underline underline-offset-2">
+                      <button onClick={() => show(i)} className="mt-auto self-start text-xs font-semibold text-brand-ink hover:underline underline-offset-2">
                         {i + 1}. {r.label} · see the rule
                       </button>
                     </li>
