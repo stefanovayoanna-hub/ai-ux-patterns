@@ -116,7 +116,7 @@ function Moments() {
   const m = MOMENTS[active];
   return (
     <div className="mt-6">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pick a moment">
+        <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Pick a moment">
           {MOMENTS.map((x, i) => {
             const Icon = x.icon;
             const on = i === active;
@@ -133,7 +133,7 @@ function Moments() {
             );
           })}
         </div>
-    <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-16 items-center">
+    <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_300px] lg:justify-center gap-8 lg:gap-16 items-center">
       <div>
         <p className="text-[15px] text-muted-foreground leading-relaxed">
           The same person opens Nouri four times. Nouri knows nothing about their age, job or answers to a quiz. It only looks at the time, the day and what they logged before. That is enough to show something useful every time.
@@ -378,7 +378,7 @@ export default function SkipQuiz() {
         </section>
 
         <section className="mt-20 lg:mt-28" aria-labelledby="moments">
-          <h2 id="moments" className="font-display text-3xl lg:text-4xl font-bold leading-tight">Same person, four moments</h2>
+          <h2 id="moments" className="font-display text-3xl lg:text-4xl font-bold leading-tight text-center">Same person, four moments</h2>
           <Moments />
         </section>
 
