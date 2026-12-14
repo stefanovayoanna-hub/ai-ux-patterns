@@ -31,42 +31,7 @@ function Rule({ rule, i }) {
   );
 }
 
-// True on wide screens, where one phone stays fixed beside the rules.
-function useDesktop() {
-  const q = "(min-width: 1024px)";
-  const [on, setOn] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const f = () => setOn(m.matches);
-    f();
-    m.addEventListener("change", f);
-    return () => m.removeEventListener("change", f);
-  }, []);
-  return on;
-}
-
-// Desktop: one phone that stays on screen while the rules scroll. On short screens it shrinks to fit.
-function StickyPhone({ scene, go }) {
-  const [k, setK] = useState(1);
-  useEffect(() => {
-    const fit = () => setK(Math.min(1, Math.max(0.6, (window.innerHeight - 130) / 760)));
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, []);
-  return (
-    <div className="sticky top-20 flex flex-col items-center">
-      <div style={{ width: 380 * k, height: 760 * k }}>
-        <div style={{ width: 380, transform: `scale(${k})`, transformOrigin: "top left" }}>
-          <Phone scene={scene} go={go} />
-        </div>
-      </div>
-      <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap around inside the phone.</p>
-    </div>
-  );
-}
-
-// Phones: one phone under each rule, started only when it scrolls near, so its animation plays in view.
+// One phone beside (desktop) or below (phones) each rule, started only when it scrolls near, so its animation plays in view.
 function LazyPhone({ scene, go }) {
   const ref = useRef(null);
   const [seen, setSeen] = useState(false);
@@ -86,7 +51,6 @@ function LazyPhone({ scene, go }) {
 }
 
 export default function App() {
-  const desktop = useDesktop();
   const [scene, setScene] = useState(0);
   const lock = useRef(0);
   const [done, setDone] = useState([]);
@@ -103,17 +67,15 @@ export default function App() {
     );
     document.querySelectorAll("[data-rule]").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [desktop]);
+  }, []);
 
   // Taps inside the phone and "see the rule" links scroll to that rule.
   const show = (i) => {
     const el = document.getElementById(`rule-${i + 1}`);
     if (!el) return;
-    if (desktop) {
-      setScene(i);
-      lock.current = Date.now() + 900;
-    }
-    el.scrollIntoView({ behavior: "smooth", block: desktop ? "center" : "start" });
+    setScene(i);
+    lock.current = Date.now() + 900;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -152,34 +114,22 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-6 lg:mt-0 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-10 lg:gap-24">
-            <ol className="min-w-0 max-w-xl list-none p-0 m-0">
-              {RULES.map((r, i) => (
-                <li
-                  key={r.label}
-                  id={`rule-${i + 1}`}
-                  data-rule
-                  data-i={i}
-                  className="scroll-mt-24 py-10 lg:py-0 lg:min-h-[85vh] lg:flex lg:items-center border-b border-border/60 last:border-0 lg:border-0"
-                >
-                  <div className="w-full">
-                    <Rule rule={r} i={i} />
-                    {!desktop && (
-                      <div className="mt-8">
-                        <LazyPhone scene={i} go={show} />
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            {desktop && (
-              <div className="relative">
-                <StickyPhone scene={scene} go={show} />
-              </div>
-            )}
-          </div>
+          <ol className="mt-6 list-none p-0 m-0">
+            {RULES.map((r, i) => (
+              <li
+                key={r.label}
+                id={`rule-${i + 1}`}
+                data-rule
+                data-i={i}
+                className="scroll-mt-20 py-10 lg:py-16 border-b border-border/60 last:border-0 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-8 lg:gap-24 items-center"
+              >
+                <div className="min-w-0 max-w-xl">
+                  <Rule rule={r} i={i} />
+                </div>
+                <LazyPhone scene={i} go={show} />
+              </li>
+            ))}
+          </ol>
         </section>
 
         <div className="mt-20 max-w-3xl lg:max-w-[1036px] lg:mx-auto">
