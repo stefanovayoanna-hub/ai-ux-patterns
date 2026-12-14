@@ -43,8 +43,9 @@ function LazyPhone({ scene, go }) {
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} className="flex flex-col items-center min-h-[600px]">
-      {seen && <Phone scene={scene} go={go} />}
+    <div ref={ref} className="flex flex-col items-center">
+      {/* same size before and after it starts, so jumping to a rule lands in the right place */}
+      {seen ? <Phone scene={scene} go={go} /> : <div className="w-full max-w-[380px] h-[760px]" aria-hidden="true" />}
       <p className="text-xs text-muted-foreground mt-3 text-center">Sample data. Tap around inside the phone.</p>
     </div>
   );
@@ -103,16 +104,30 @@ export default function App() {
         </header>
 
         <section id="rules" aria-label="The rules" className="mt-12 lg:mt-16">
-          {/* where you are: a thin progress line, not tabs */}
-          <div className="sticky top-0 z-20 -mx-5 px-5 py-3 bg-background/90 backdrop-blur border-b border-border/60 lg:max-w-[1076px] lg:mx-auto">
-            <div className="flex items-center justify-between gap-4 text-xs">
+          {/* tabs: show which rule is on screen; click one to jump to it */}
+          <nav aria-label="Rules" className="sticky top-0 z-20 -mx-5 px-5 pt-2 pb-2 bg-background/90 backdrop-blur border-b border-border/60 lg:max-w-[1076px] lg:mx-auto">
+            <p className="lg:hidden text-xs pt-1 flex gap-2 min-w-0">
               <span className="font-semibold text-brand-ink whitespace-nowrap">Rule {scene + 1} of {RULES.length}</span>
               <span className="truncate text-muted-foreground">{RULES[scene].title}</span>
+            </p>
+            <div className="flex items-center gap-1.5">
+              {RULES.map((r, i) => (
+                <button
+                  key={r.label}
+                  aria-current={i === scene ? "step" : undefined}
+                  aria-label={`Rule ${i + 1}: ${r.title}`}
+                  title={r.title}
+                  onClick={() => show(i)}
+                  className="group flex-1 min-w-0 pt-3 pb-2 text-left"
+                >
+                  <span className={`block h-1.5 rounded-full transition-colors ${i === scene ? "bg-brand" : i < scene ? "bg-brand/35" : "bg-foreground/10 group-hover:bg-foreground/25"}`} />
+                  <span className={`hidden lg:block mt-2.5 text-xs truncate transition-colors ${i === scene ? "font-semibold text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
+                    {i + 1}. {r.label}
+                  </span>
+                </button>
+              ))}
             </div>
-            <div className="mt-2 h-1 rounded-full bg-foreground/10 overflow-hidden" aria-hidden="true">
-              <div className="h-full bg-brand rounded-full transition-all duration-300" style={{ width: `${((scene + 1) / RULES.length) * 100}%` }} />
-            </div>
-          </div>
+          </nav>
 
           <ol className="mt-6 list-none p-0 m-0">
             {RULES.map((r, i) => (
@@ -121,7 +136,7 @@ export default function App() {
                 id={`rule-${i + 1}`}
                 data-rule
                 data-i={i}
-                className="scroll-mt-20 py-10 lg:py-16 border-b border-border/60 last:border-0 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-8 lg:gap-24 items-center"
+                className="scroll-mt-16 lg:scroll-mt-20 py-10 lg:py-16 border-b border-border/60 last:border-0 grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_380px] lg:justify-center gap-8 lg:gap-24 items-center"
               >
                 <div className="min-w-0 max-w-xl">
                   <Rule rule={r} i={i} />
