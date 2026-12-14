@@ -115,8 +115,10 @@ function Moments() {
   const [active, setActive] = useState(0);
   const m = MOMENTS[active];
   return (
-    <div className="mt-6">
-        <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Pick a moment">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-8 lg:gap-12 items-center">
+      <div>
+        <h2 id="moments" className="font-display text-3xl lg:text-4xl font-bold leading-tight">Same person, four moments</h2>
+        <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Pick a moment">
           {MOMENTS.map((x, i) => {
             const Icon = x.icon;
             const on = i === active;
@@ -133,9 +135,7 @@ function Moments() {
             );
           })}
         </div>
-    <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_300px] lg:justify-center gap-8 lg:gap-16 items-center">
-      <div>
-        <p className="text-[15px] text-muted-foreground leading-relaxed">
+        <p className="text-[15px] text-muted-foreground leading-relaxed mt-8">
           The same person opens Nouri four times. Nouri knows nothing about their age, job or answers to a quiz. It only looks at the time, the day and what they logged before. That is enough to show something useful every time.
         </p>
         <p className="text-[15px] text-muted-foreground mt-3 leading-relaxed">
@@ -153,11 +153,8 @@ function Moments() {
         </AnimatePresence>
       </MiniPhone>
     </div>
-    </div>
   );
 }
-
-/* ---------- 3. five things to do instead ---------- */
 
 function ThreeQuestions() {
   const goals = ["Eat better", "Lose weight", "Get stronger", "Not sure yet"];
@@ -378,7 +375,6 @@ export default function SkipQuiz() {
         </section>
 
         <section className="mt-20 lg:mt-28" aria-labelledby="moments">
-          <h2 id="moments" className="font-display text-3xl lg:text-4xl font-bold leading-tight text-center">Same person, four moments</h2>
           <Moments />
         </section>
 
