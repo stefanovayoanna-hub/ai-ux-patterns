@@ -24,3 +24,12 @@ body { @apply bg-background text-foreground font-sans antialiased; }
 .phone-screen { background: hsl(220, 20%, 98%); }
 
 
+
+/* One rule per screen on wide screens: the page stops at each rule. Phones scroll freely. */
+.snap-rule { scroll-margin-top: var(--nav, 70px); }
+@media (min-width: 1024px) and (min-height: 600px) {
+  html { scroll-snap-type: y mandatory; }
+  .snap-top, .snap-block { scroll-snap-align: start; }
+  .snap-end-block { scroll-snap-align: end; }
+  .snap-rule { scroll-snap-align: start; scroll-snap-stop: always; height: calc(100svh - var(--nav, 70px)); padding-top: 0; padding-bottom: 0; }
+}
