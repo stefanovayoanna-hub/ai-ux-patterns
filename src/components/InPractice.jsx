@@ -98,8 +98,7 @@ const POINTS = [
 export default function InPractice() {
   return (
     <section className="mt-20 max-w-3xl lg:max-w-[1036px] lg:mx-auto" aria-labelledby="in-practice">
-      <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">Beyond the chat</p>
-      <h2 id="in-practice" className="font-display text-3xl lg:text-4xl font-bold leading-tight mt-2">Sentient Design in practice</h2>
+      <h2 id="in-practice" className="font-display text-3xl lg:text-4xl font-bold leading-tight">Sentient Design in practice</h2>
       <p className="text-[15px] lg:text-base text-muted-foreground mt-3 leading-relaxed max-w-2xl">
         I’m reading{" "}
         <a className="font-semibold text-foreground underline underline-offset-2" href="https://rosenfeldmedia.com/books/sentient-design/">Sentient Design</a>{" "}

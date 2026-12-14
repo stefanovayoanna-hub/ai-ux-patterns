@@ -129,8 +129,7 @@ export default function App() {
             className="nouri-teacher float-right ml-3 mt-6 h-36 sm:h-44 w-auto lg:float-none lg:ml-0 lg:mt-0 lg:absolute lg:right-0 lg:-bottom-6 lg:h-[290px] pointer-events-none select-none"
           />
           
-          <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">Quick guide</p>
-          <h1 className="font-display text-4xl lg:text-6xl font-bold leading-[1.05] mt-3">
+          <h1 className="font-display text-4xl lg:text-6xl font-bold leading-[1.05]">
             Designing an AI chat people can <span className="text-brand-ink">trust</span>
           </h1>
           <p className="text-base lg:text-lg text-muted-foreground mt-5 leading-relaxed">
@@ -193,8 +192,7 @@ export default function App() {
             <section className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-orange-100 via-orange-50 to-white border border-orange-200/70 p-6 lg:p-10" aria-labelledby="checklist">
               <div className="flex flex-col sm:flex-row sm:items-end gap-5 justify-between">
                 <div className="max-w-md">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">Checklist</p>
-                  <h2 id="checklist" className="font-display text-3xl lg:text-4xl font-bold leading-tight mt-2">Before you ship an AI chat</h2>
+                  <h2 id="checklist" className="font-display text-3xl lg:text-4xl font-bold leading-tight">Before you ship an AI chat</h2>
                   <p className="text-[15px] text-muted-foreground mt-2">One question per rule. Tick what your chat already does.</p>
                 </div>
                 <div className="flex items-center gap-4">
