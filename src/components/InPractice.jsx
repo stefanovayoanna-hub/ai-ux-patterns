@@ -117,6 +117,13 @@ export default function InPractice() {
           </li>
         ))}
       </ol>
+      <a href="/skip-the-quiz" className="mt-6 group flex items-center justify-between gap-4 rounded-[28px] bg-brand text-white p-5 lg:p-6 hover:bg-brand-ink transition-colors">
+        <span>
+          <span className="block text-sm text-white/85">Next guide</span>
+          <span className="block font-display text-lg lg:text-xl font-bold mt-0.5">Skip the quiz. Design for the moment.</span>
+        </span>
+        <span aria-hidden="true" className="text-2xl group-hover:translate-x-1 transition-transform">→</span>
+      </a>
     </section>
   );
 }
