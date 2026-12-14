@@ -133,7 +133,7 @@ function Moments() {
             );
           })}
         </div>
-    <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-16 items-start">
+    <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-16 items-center">
       <div>
         <p className="text-[15px] text-muted-foreground leading-relaxed">
           The same person opens Nouri four times. Nouri knows nothing about their age, job or answers to a quiz. It only looks at the time, the day and what they logged before. That is enough to show something useful every time.
